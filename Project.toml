@@ -16,6 +16,10 @@ PrettyTables = "08abe8d2-0d0c-5749-adfa-8a2ac140af0d"
 QUBOConstraints = "110b7fcc-6942-4061-a625-86e03d1de7cf"
 TestItems = "1c621080-faea-4a02-84b6-bbd5e436b8fe"
 
+[sources]
+LocalSearchSolvers = {url = "https://github.com/JuliaConstraints/LocalSearchSolvers.jl.git", rev = "dev"}
+XCSP3 = {url = "https://github.com/JuliaConstraints/XCSP3.jl.git", rev = "dev"}
+
 [compat]
 ConstraintProgrammingExtensions = "0.8"
 Constraints = "1"
@@ -39,6 +43,7 @@ XCSP3 = "1"
 julia = "1.12"
 
 [extras]
+XCSP3 = "bb10fa4c-83a6-4385-9a0a-8a86edc06950"
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
 MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
 ConstraintCommons = "e37357d9-0691-492f-a822-e5ea6a920954"
