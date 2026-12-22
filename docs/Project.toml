@@ -1,0 +1,16 @@
+[deps]
+Constraints = "30f324ab-b02d-43f0-b619-e131c61659f7"
+CompositionalNetworks = "4b67e4b5-442d-4ef5-b760-3f5df3a57537"
+ConstraintDomains = "5800fd60-8556-4464-8d61-84ebf7a0bedb"
+ConstraintLearning = "4bd09668-9077-4be7-adc9-6307a490e6df"
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+
+[compat]
+Constraints = "1"
+Documenter = "1"
+ConstraintDomains = "1"
+CompositionalNetworks = "1"
+julia = "1.12"
+
+[sources]
+ConstraintLearning = {path = ".."}
