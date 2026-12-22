@@ -4,7 +4,8 @@
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     cases = (
         (:integer_inline, "lt(add(x,y),z)", +, (<), ((-1, 2), (0, 1), (0, 2)),
             ((-3, 4), (1, 2), (-1, 3))),
@@ -45,15 +46,15 @@
 
     function bridge(domains, program, word)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(domains) + 1)
         source = MOI.VectorOfVariables(variables)
         for (; scope, allowed) in program.tables
             tuples = [(domains[first(scope)][p], k)
                       for p in axes(allowed, 1), k in axes(allowed, 2) if allowed[p, k]]
-            list = CPE.XCSP3Positions(collect(scope))
+            list = XCSP3CPE.XCSP3Positions(collect(scope))
             MOI.add_constraint(
-                optimizer, source, CPE.XCSP3Extension(length(variables); list, tuples))
+                optimizer, source, XCSP3CPE.XCSP3Extension(length(variables); list, tuples))
         end
         indices = MOI.get(backend,
             MOI.ListOfConstraintIndices{MOI.VectorOfVariables, MOI.Table{Int}}())
@@ -110,7 +111,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(variant, heldout)
         circular = variant === :circular
         n = heldout ? 6 : 4
@@ -162,14 +164,14 @@ end
 
     function bridge(data, correct)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3SlideBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3SlideBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, data.n)
         allowed = local_table(data, correct)
         tuples = [(data.alphabet[i], data.alphabet[j])
                   for i in axes(allowed, 1), j in axes(allowed, 2) if allowed[i, j]]
         template = MOI.Table([row[j] for row in tuples, j in 1:2])
-        limits = (CPE.XCSP3Positions(collect(1:(data.n))),)
-        set = CPE.XCSP3Slide(data.n; lists = limits, offsets = (data.stride,),
+        limits = (XCSP3CPE.XCSP3Positions(collect(1:(data.n))),)
+        set = XCSP3CPE.XCSP3Slide(data.n; lists = limits, offsets = (data.stride,),
             collects = (2,), circular = data.circular, template)
         MOI.add_constraint(optimizer, MOI.VectorOfVariables(variables), set)
         indices = MOI.get(backend,
@@ -220,7 +222,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     cases = ((:cumulative, :integer_tasks), (:knapsack, :integer_quantities),
         (:bin_packing, :uniform_condition), (:bin_packing, :limits), (:bin_packing, :loads))
 
@@ -314,14 +317,14 @@ end
         # Each load row has its own auxiliary contributions.
         checks = map(rows) do (; maps, targets)
             backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-            optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+            optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
             variables = MOI.add_variables(optimizer, 2data.n)
             source = MOI.VectorOfVariables(variables)
             for i in 1:(data.n)
                 tuples = collect(zip(data.domain, maps[i]))
-                list = CPE.XCSP3Positions([i, data.n + i])
+                list = XCSP3CPE.XCSP3Positions([i, data.n + i])
                 MOI.add_constraint(
-                    optimizer, source, CPE.XCSP3Extension(2data.n; list, tuples))
+                    optimizer, source, XCSP3CPE.XCSP3Extension(2data.n; list, tuples))
             end
             terms = [MOI.ScalarAffineTerm(1, variable)
                      for variable in variables[(data.n + 1):end]]
@@ -385,7 +388,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     variants = (:integer_tasks, :integer_boxes, :mixed_integer_task_widths,
         :mixed_integer_box_widths, :zero_not_ignored)
 
@@ -548,15 +552,15 @@ end
 
     function bridge(data, factors)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(data.domains))
         source = MOI.VectorOfVariables(variables)
         for (; scope, allowed) in factors
             domains = map(i -> data.domains[i], scope)
             tuples = [tuple for tuple in Iterators.product(domains...) if allowed(tuple)]
-            list = CPE.XCSP3Positions(collect(scope))
+            list = XCSP3CPE.XCSP3Positions(collect(scope))
             MOI.add_constraint(
-                optimizer, source, CPE.XCSP3Extension(length(variables); list, tuples))
+                optimizer, source, XCSP3CPE.XCSP3Extension(length(variables); list, tuples))
         end
         indices = MOI.get(backend,
             MOI.ListOfConstraintIndices{MOI.VectorOfVariables, MOI.Table{Int}}())
@@ -614,7 +618,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(variant, heldout)
         n, lo = heldout ? (4, -3) : (3, 0)
         hi = lo + 1
@@ -738,7 +743,7 @@ end
 
     function bridge(data, factors)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(factors.sizes))
         domains = (ntuple(_ -> data.alphabet, data.n)...,
             (1:k for k in factors.sizes[(data.n + 1):end])...)
@@ -748,8 +753,8 @@ end
             tuples = [(domains[i][a], domains[j][b])
                       for a in axes(allowed, 1),
                       b in axes(allowed, 2) if allowed[a, b]]
-            set = CPE.XCSP3Extension(
-                length(variables); list = CPE.XCSP3Positions(collect(scope)), tuples)
+            set = XCSP3CPE.XCSP3Extension(
+                length(variables); list = XCSP3CPE.XCSP3Positions(collect(scope)), tuples)
             MOI.add_constraint(optimizer, source, set)
         end
         indices = MOI.get(backend,
@@ -811,7 +816,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     variants = (:involution, :inline_involution, :equal_inverse,
         :partial_inverse, :boolean_selection)
     function fixture(variant, heldout)
@@ -885,15 +891,15 @@ end
 
     function bridge(data, tables)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(data.domains))
         source = MOI.VectorOfVariables(variables)
         for (; scope, allowed) in tables
             i, j = scope
             tuples = [(data.domains[i][a], data.domains[j][b])
                       for a in axes(allowed, 1), b in axes(allowed, 2) if allowed[a, b]]
-            set = CPE.XCSP3Extension(
-                length(variables); list = CPE.XCSP3Positions(collect(scope)), tuples)
+            set = XCSP3CPE.XCSP3Extension(
+                length(variables); list = XCSP3CPE.XCSP3Positions(collect(scope)), tuples)
             MOI.add_constraint(optimizer, source, set)
         end
         indices = MOI.get(backend,
@@ -946,7 +952,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(family, variant, heldout)
         n = heldout ? 4 : 3
         viewed = variant === :integer_views
@@ -989,15 +996,15 @@ end
 
     function bridge(data, tables)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(data.domains) + 1)
         source = MOI.VectorOfVariables(variables)
         for (; scope, allowed) in tables
             tuples = [(data.domains[first(scope)][p], k)
                       for p in axes(allowed, 1), k in axes(allowed, 2) if allowed[p, k]]
-            list = CPE.XCSP3Positions(collect(scope))
+            list = XCSP3CPE.XCSP3Positions(collect(scope))
             MOI.add_constraint(
-                optimizer, source, CPE.XCSP3Extension(length(variables); list, tuples))
+                optimizer, source, XCSP3CPE.XCSP3Extension(length(variables); list, tuples))
         end
         indices = MOI.get(backend,
             MOI.ListOfConstraintIndices{MOI.VectorOfVariables, MOI.Table{Int}}())
@@ -1049,7 +1056,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     variants = (:member, :indexed_variables, :indexed_values, :legacy_value,
         :integer_matrix, :integer_matrix_values, :legacy_matrix_value)
 
@@ -1175,15 +1183,15 @@ end
 
     function projected_bridge(data, factors)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(data.all_domains))
         source = MOI.VectorOfVariables(variables)
         for (; scope, permitted) in factors
             domains = map(i -> data.all_domains[i], scope)
             tuples = [values
                       for values in Iterators.product(domains...) if permitted(values)]
-            set = CPE.XCSP3Extension(
-                length(variables); list = CPE.XCSP3Positions(collect(scope)), tuples)
+            set = XCSP3CPE.XCSP3Extension(
+                length(variables); list = XCSP3CPE.XCSP3Positions(collect(scope)), tuples)
             MOI.add_constraint(optimizer, source, set)
         end
         indices = MOI.get(backend,
@@ -1239,7 +1247,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(family, reserved)
         rows, columns = reserved ? (3, 2) : (2, 2)
         grid = reshape(collect(1:(rows * columns)), columns, rows)'
@@ -1312,7 +1321,7 @@ end
 
     function projected_bridge(data, programs)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, data.n)
         lo, hi = data.alphabet
         for (; left, right, weights, permitted) in programs
@@ -1321,7 +1330,7 @@ end
                      for (i, weight) in zip(indices, sign .* weights)]
             f = MOI.Utilities.vectorize([MOI.ScalarAffineFunction(terms, 0)])
             tuples = [(d * (hi - lo),) for d in permitted]
-            set = CPE.XCSP3Extension(1; list = CPE.XCSP3Positions([1]), tuples)
+            set = XCSP3CPE.XCSP3Extension(1; list = XCSP3CPE.XCSP3Positions([1]), tuples)
             MOI.add_constraint(optimizer, f, set)
         end
         indices = MOI.get(backend,
@@ -1376,7 +1385,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(heldout)
         n = heldout ? 3 : 2
         keys = heldout ? (2, 3) : (0, 1)
@@ -1432,10 +1442,10 @@ end
 
     function bridge(data)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3DistributeBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3DistributeBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(data.domains))
-        set = CPE.XCSP3Cardinality(data.n; values = CPE.XCSP3Variables(2),
-            occurs = CPE.XCSP3Variables(2), closed = data.closed)
+        set = XCSP3CPE.XCSP3Cardinality(data.n; values = XCSP3CPE.XCSP3Variables(2),
+            occurs = XCSP3CPE.XCSP3Variables(2), closed = data.closed)
         MOI.add_constraint(optimizer, MOI.VectorOfVariables(variables), set)
         global_set = CPE.GlobalCardinality{
             CPE.VARIABLE_COUNTED_VALUES, CPE.OPEN_COUNTED_VALUES, Int}
@@ -1488,7 +1498,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(variant, heldout)
         n = heldout ? 4 : 3
         alphabet = heldout ? (-1, 0, 2) : (0, 1, 2)
@@ -1550,14 +1561,14 @@ end
 
     function bridge(data, correct)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3CardinalityBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3CardinalityBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, length(data.domains))
         closed = correct && data.closed
         occurs = correct ? data.occurs : (0, 0)
         dynamic = data.variable && correct
-        operand = dynamic ? CPE.XCSP3Variables(length(data.keys)) :
-                  CPE.XCSP3Constants(collect(occurs))
-        set = CPE.XCSP3Cardinality(data.n; values = CPE.XCSP3Constants(collect(data.keys)),
+        operand = dynamic ? XCSP3CPE.XCSP3Variables(length(data.keys)) :
+                  XCSP3CPE.XCSP3Constants(collect(occurs))
+        set = XCSP3CPE.XCSP3Cardinality(data.n; values = XCSP3CPE.XCSP3Constants(collect(data.keys)),
             occurs = operand, closed)
         MOI.add_constraint(optimizer,
             MOI.VectorOfVariables(dynamic ? variables : variables[1:(data.n)]), set)
@@ -1630,7 +1641,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(variant, heldout)
         n = heldout ? 3 : 2
         viewed = variant === :integer_views
@@ -1677,7 +1689,7 @@ end
 
     function bridge(data, tables, target)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         k = length(data.values)
         variables = MOI.add_variables(optimizer, data.n + 2k)
         source = MOI.VectorOfVariables(variables)
@@ -1685,16 +1697,16 @@ end
             tuples = [(data.alphabet[a], w - 1)
                       for a in axes(allowed, 1), w in axes(allowed, 2)
                       if allowed[a, w]]
-            set = CPE.XCSP3Extension(
-                length(variables); list = CPE.XCSP3Positions(collect(scope)), tuples)
+            set = XCSP3CPE.XCSP3Extension(
+                length(variables); list = XCSP3CPE.XCSP3Positions(collect(scope)), tuples)
             MOI.add_constraint(optimizer, source, set)
         end
         indicators = variables[(data.n + k + 1):end]
         for j in 1:k
-            list = CPE.XCSP3Positions([data.n + j, data.n + k + j])
+            list = XCSP3CPE.XCSP3Positions([data.n + j, data.n + k + j])
             tuples = [(w, Int(w != 0)) for w in 0:(data.n)]
             MOI.add_constraint(
-                optimizer, source, CPE.XCSP3Extension(length(variables); list, tuples))
+                optimizer, source, XCSP3CPE.XCSP3Extension(length(variables); list, tuples))
         end
         terms = [MOI.ScalarAffineTerm(1, variable) for variable in indicators]
         index = MOI.add_constraint(
@@ -1752,7 +1764,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function sum_fixture(variant, heldout)
         n = heldout ? 3 : 2
         unary = variant === :scope_views
@@ -1843,13 +1856,13 @@ end
 
     function bridge(data, target)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         n = length(data.domains)
         variables = MOI.add_variables(optimizer, n + length(data.values))
         source = MOI.VectorOfVariables(variables)
         for (i, (scope, tuples)) in enumerate(zip(data.scopes, data.tables))
-            list = CPE.XCSP3Positions([scope..., n + i])
-            set = CPE.XCSP3Extension(length(variables); list, tuples = vec(tuples))
+            list = XCSP3CPE.XCSP3Positions([scope..., n + i])
+            set = XCSP3CPE.XCSP3Extension(length(variables); list, tuples = vec(tuples))
             MOI.add_constraint(optimizer, source, set)
         end
         terms = [MOI.ScalarAffineTerm(1, variable) for variable in variables[(n + 1):end]]
@@ -1909,7 +1922,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     cases = (
         (:unit_coefficients, (1, 1, 1), (1, 1, 1, 1), 1:1, -1:-1),
         (:integer_coefficients, (2, -1, 3), (-2, 1, 3, 4), 2:2, 1:1),
@@ -1934,7 +1948,7 @@ end
         source = MOI.Utilities.vectorize([
             MOI.ScalarAffineFunction(terms, 0), MOI.ScalarAffineFunction(
                 MOI.ScalarAffineTerm{Int}[], 0)])
-        bridges = CPE.Bridges
+        bridges = Base.get_extension(ConstraintLearning, :ConstraintLearningMOIExt)
         left, right = bridges.AffineOperand{Int}(1), bridges.AffineOperand{Int}(2)
         relations = length(targets) == 1 ? (MOI.EqualTo(only(targets)),) :
                     (MOI.GreaterThan(first(targets)), MOI.LessThan(last(targets)))
@@ -2002,7 +2016,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(variable, reserved)
         starts = reserved ? ((-1, 0), (0, 1), (1, 3), (2, 6)) : ((0, 2), (1, 3), (2, 4))
         n = length(starts)
@@ -2047,7 +2062,7 @@ end
     function affine_bridge(data, sign)
         backend = MOI.Utilities.Model{Int}()
         variables = MOI.add_variables(backend, length(data.domains))
-        bridges = CPE.Bridges
+        bridges = Base.get_extension(ConstraintLearning, :ConstraintLearningMOIExt)
         relation = MOI.LessThan(data.bound)
         comparison = bridges.AffineComposition(2,
             [bridges.AffineAtom(bridges.AffineOperand{Int}(1),
@@ -2111,7 +2126,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function fixture(tag, variant, reserved)
         alphabet = reserved ? (-3:1) : (-1:2)
         n = reserved ? 4 : 3
@@ -2139,14 +2155,14 @@ end
 
     function projected_bridge(fixture, factors)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3TableBridge{Int}}(backend)
+        optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3TableBridge{Int}}(backend)
         variables = MOI.add_variables(optimizer, fixture.n)
         source = MOI.VectorOfVariables(variables)
         for (; scope, allowed) in factors
             tuples = [(fixture.alphabet[i], fixture.alphabet[j])
                       for i in axes(allowed, 1) for j in axes(allowed, 2) if allowed[i, j]]
-            table = CPE.XCSP3Extension(
-                fixture.n; list = CPE.XCSP3Positions(collect(scope)), tuples)
+            table = XCSP3CPE.XCSP3Extension(
+                fixture.n; list = XCSP3CPE.XCSP3Positions(collect(scope)), tuples)
             MOI.add_constraint(optimizer, source, table)
         end
         indices = MOI.get(backend,
@@ -2211,15 +2227,16 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     cases = (
-        (:all_equal, :integer_list, "allEqual", CPE.XCSP3AllEqual,
-            CPE.Bridges.XCSP3AllEqualBridge{Int}, CPE.AllEqual, (==)),
-        (:all_different, :integer_list, "allDifferent", CPE.XCSP3AllDifferentLists,
-            CPE.Bridges.XCSP3AllDifferentBridge{Int}, MOI.AllDifferent, (!=)),
+        (:all_equal, :integer_list, "allEqual", XCSP3CPE.XCSP3AllEqual,
+            XCSP3CPE.XCSP3AllEqualBridge{Int}, CPE.AllEqual, (==)),
+        (:all_different, :integer_list, "allDifferent", XCSP3CPE.XCSP3AllDifferentLists,
+            XCSP3CPE.XCSP3AllDifferentBridge{Int}, MOI.AllDifferent, (!=)),
         (:all_different_matrix, :integer_matrix,
-            "allDifferent", CPE.XCSP3AllDifferentLists,
-            CPE.Bridges.XCSP3AllDifferentBridge{Int}, MOI.AllDifferent, (!=))
+            "allDifferent", XCSP3CPE.XCSP3AllDifferentLists,
+            XCSP3CPE.XCSP3AllDifferentBridge{Int}, MOI.AllDifferent, (!=))
     )
 
     function setup(tag, matrix, reserved)
@@ -2257,8 +2274,8 @@ end
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
         optimizer = MOI.Bridges.Constraint.SingleBridgeOptimizer{bridge_type}(backend)
         variables = MOI.add_variables(optimizer, n)
-        set = matrix ? make_set(n; matrix = CPE.XCSP3Positions(grid)) :
-              make_set(n; list = CPE.XCSP3Positions(collect(1:n)))
+        set = matrix ? make_set(n; matrix = XCSP3CPE.XCSP3Positions(grid)) :
+              make_set(n; list = XCSP3CPE.XCSP3Positions(collect(1:n)))
         MOI.add_constraint(optimizer, MOI.VectorOfVariables(variables), set)
         indices = MOI.get(
             backend, MOI.ListOfConstraintIndices{MOI.VectorOfVariables, leaf}())
@@ -2320,7 +2337,8 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     cases = (
         (:integer, (0, 1), (1, 0, 2), "0 1", "1 0 2", ""),
         (:compact_integer_values, (0, 0, 1), (1, 1, 1, 2), "0x2 1", "1x3 2", ""),
@@ -2339,9 +2357,9 @@ end
         qubo = QC.binary_tables_qubo(fill(length(alphabet), n), tables)
 
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        model = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3InstantiationBridge{Int}}(backend)
+        model = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3InstantiationBridge{Int}}(backend)
         variables = MOI.add_variables(model, n)
-        set = CPE.XCSP3Instantiation(n; list = CPE.XCSP3Positions(fixed), values)
+        set = XCSP3CPE.XCSP3Instantiation(n; list = XCSP3CPE.XCSP3Positions(fixed), values)
         MOI.add_constraint(model, MOI.VectorOfVariables(variables), set)
         indices = MOI.get(backend,
             MOI.ListOfConstraintIndices{MOI.ScalarAffineFunction{Int}, MOI.EqualTo{Int}}())
@@ -2412,19 +2430,20 @@ end
     import QUBOConstraints as QC
     import XCSP3
 
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     function bridge(rows, n, positive)
         backend = MOI.Utilities.UniversalFallback(MOI.Utilities.Model{Int}())
-        model = MOI.Bridges.Constraint.SingleBridgeOptimizer{CPE.Bridges.XCSP3ShortTableBridge{Int}}(backend)
+        model = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3ShortTableBridge{Int}}(backend)
         source = MOI.add_variables(model, n)
-        tuples = Tuple{Vararg{Union{Int, CPE.XCSP3Star}}}[
+        tuples = Tuple{Vararg{Union{Int, XCSP3CPE.XCSP3Star}}}[
                                                           map(
                                                               value -> isnothing(value) ?
-                                                                       CPE.XCSP3Star() :
+                                                                       XCSP3CPE.XCSP3Star() :
                                                                        value,
                                                               row) for row in rows]
-        set = CPE.XCSP3Extension(
-            n; list = CPE.XCSP3Positions(collect(1:n)), tuples, positive)
+        set = XCSP3CPE.XCSP3Extension(
+            n; list = XCSP3CPE.XCSP3Positions(collect(1:n)), tuples, positive)
         MOI.add_constraint(model, MOI.VectorOfVariables(source), set)
         auxiliaries = setdiff(MOI.get(backend, MOI.ListOfVariableIndices()), source)
         constraints = [(MOI.get(backend, MOI.ConstraintFunction(), index),
@@ -4274,7 +4293,8 @@ end
         return x -> XCSP3.satisfies_comparison(rule, Dict(zip(names, x)))
     end
     @test XCSP3.coverage_entry(:ordered, :integer_list).core_section !== nothing
-    MOI = CPE.MOI
+    import MathOptInterface as MOI
+    const XCSP3CPE = Base.get_extension(XCSP3, :XCSP3CPEExt)
     signature = MOI.VectorAffineFunction{Int}
     training = [[a, b, c] for a in -1:1 for b in -1:1 for c in -1:1]
     training_oracle = order_oracle(3)
@@ -4290,7 +4310,7 @@ end
     oracle = order_oracle(4)
     model = MOI.Utilities.Model{Int}()
     variables = MOI.add_variables(model, 4)
-    rows = CPE.Bridges.composition_constraints(
+    rows = Base.get_extension(ConstraintLearning, :ConstraintLearningMOIExt).composition_constraints(
         result.candidate, MOI.VectorOfVariables(variables))
     for (f, s) in rows
         MOI.add_constraint(model, f, s)

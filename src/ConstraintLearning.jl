@@ -28,8 +28,8 @@ export register_learned_penalty!
     learn_bridge_composition(signature, dimension, witnesses, concept; kwargs...)
 
 Search a typed bridge grammar and verify each proposed composition against an
-independent Boolean oracle. Load ConstraintProgrammingExtensions to use its
-affine grammar. With no dimension, the result can be applied at other arities.
+independent Boolean oracle. Load MathOptInterface to use the
+affine grammar carried by ConstraintLearningMOIExt. With no dimension, the result can be applied at other arities.
 The optional `layout = :aligned_blocks_and_scalar` selects the source shape of
 two equally sized vector blocks and a scalar at one end. The grammar chooses
 which end holds the scalar and which block it modifies.

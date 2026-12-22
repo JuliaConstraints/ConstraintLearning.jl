@@ -33,6 +33,7 @@ import ConstraintLearning as CL
         @test_throws DimensionMismatch CL._gradient_step!(Q, trues(2), 0.75, 0.05, features)
     end
     include("penalty_library.jl")
+    include("moi_affine_grammar.jl")
     include("Aqua.jl")
     include("TestItemRunner.jl")
 end

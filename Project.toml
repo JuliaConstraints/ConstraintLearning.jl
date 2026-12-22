@@ -17,13 +17,14 @@ QUBOConstraints = "110b7fcc-6942-4061-a625-86e03d1de7cf"
 TestItems = "1c621080-faea-4a02-84b6-bbd5e436b8fe"
 
 [compat]
+ConstraintProgrammingExtensions = "0.8"
 Constraints = "1"
 Metaheuristics = "3.5 - 3.6"
 LinearAlgebra = "1"
 Aqua = "0.8"
 CompositionalNetworks = "1"
 ConstraintCommons = "1"
-ConstraintProgrammingExtensions = "0.8.1"
+MathOptInterface = "1"
 ConstraintDomains = "1"
 DataFrames = "1"
 Evolutionary = "0.11, 0.12"
@@ -39,6 +40,7 @@ julia = "1.12"
 
 [extras]
 Aqua = "4c88cf16-eb10-579e-8560-4a9242c79595"
+MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
 ConstraintCommons = "e37357d9-0691-492f-a822-e5ea6a920954"
 ConstraintProgrammingExtensions = "b65d079e-ed98-51d9-b0db-edee61a5c5f8"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
@@ -46,13 +48,13 @@ TestItemRunner = "f8b46487-2199-4994-9208-9a1283c18c0a"
 
 [weakdeps]
 Metaheuristics = "bcdb8e00-2c21-11e9-3065-2b553b22f898"
-ConstraintProgrammingExtensions = "b65d079e-ed98-51d9-b0db-edee61a5c5f8"
+MathOptInterface = "b8f27783-ece8-5eb3-8dc8-9495eed66fee"
 XCSP3 = "bb10fa4c-83a6-4385-9a0a-8a86edc06950"
 
 [extensions]
 MetaheuristicsExt = "Metaheuristics"
-ConstraintLearningCPEExt = "ConstraintProgrammingExtensions"
+ConstraintLearningMOIExt = "MathOptInterface"
 ConstraintLearningXCSP3Ext = "XCSP3"
 
 [targets]
-test = ["Aqua", "Metaheuristics", "ConstraintCommons", "ConstraintProgrammingExtensions", "Test", "TestItemRunner", "XCSP3"]
+test = ["Aqua", "Metaheuristics", "ConstraintCommons", "ConstraintProgrammingExtensions", "MathOptInterface", "Test", "TestItemRunner", "XCSP3"]

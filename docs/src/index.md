@@ -158,6 +158,6 @@ different memory costs, especially above two variables.
 
 ## Extensions
 
-Loading ConstraintProgrammingExtensions enables its bridge grammar. Load
-XCSP3 for the optional XCSP3 integration. Neither is required to fit the
-quadratic model above.
+Loading MathOptInterface enables the affine bridge grammar
+(ConstraintLearningMOIExt). It is not required to fit the quadratic model
+above.

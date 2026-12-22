@@ -5,6 +5,11 @@
 Train reusable penalty functions and validate them on held-out assignments.
 Use the analytical QUBO gradient without Flux.
 
+Port the affine bridge grammar to the optional `ConstraintLearningMOIExt`
+(weak dependency on MathOptInterface), preserving `learn_bridge_composition`,
+the three generators, evaluation and conversion. ConstraintProgrammingExtensions
+becomes a test-only dependency on the public 0.8.0 line from General.
+
 ## 0.1.15
 
 Support Julia 1.12 in the package, documentation and performance environments.
