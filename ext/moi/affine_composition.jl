@@ -1,30 +1,30 @@
-struct AffineOperand{T<:Real}
+struct AffineOperand{T <: Real}
     index::Int
 end
 
-const AffineRelation{T} = Union{MOI.EqualTo{T},MOI.LessThan{T},MOI.GreaterThan{T}}
+const AffineRelation{T} = Union{MOI.EqualTo{T}, MOI.LessThan{T}, MOI.GreaterThan{T}}
 
-struct AffineAtom{T<:Real}
+struct AffineAtom{T <: Real}
     left::AffineOperand{T}
     right::AffineOperand{T}
     relation::AffineRelation{T}
 end
 
-abstract type AbstractAffineComposition{T<:Real} end
+abstract type AbstractAffineComposition{T <: Real} end
 
-struct AffineComposition{T<:Real} <: AbstractAffineComposition{T}
+struct AffineComposition{T <: Real} <: AbstractAffineComposition{T}
     dimension::Int
     atoms::Vector{AffineAtom{T}}
 end
 
 @enum AffinePairing AdjacentPairs AnchoredPairs AllPairs
 
-struct AffinePatternClause{T<:Real}
+struct AffinePatternClause{T <: Real}
     pairing::AffinePairing
     relation::AffineRelation{T}
 end
 
-struct AffinePatternComposition{T<:Real} <: AbstractAffineComposition{T}
+struct AffinePatternComposition{T <: Real} <: AbstractAffineComposition{T}
     clauses::Vector{AffinePatternClause{T}}
 end
 
@@ -32,18 +32,18 @@ end
 @enum AffineBlock FirstBlock SecondBlock
 @enum AffineShift AddScalar SubtractScalar
 
-struct AffineAlignedClause{T<:Real}
+struct AffineAlignedClause{T <: Real}
     scalar_slot::AffineScalarSlot
     shifted_block::AffineBlock
     operation::AffineShift
     relation::AffineRelation{T}
 end
 
-struct AffineAlignedComposition{T<:Real} <: AbstractAffineComposition{T}
+struct AffineAlignedComposition{T <: Real} <: AbstractAffineComposition{T}
     clauses::Vector{AffineAlignedClause{T}}
 end
 
-struct AffineAlignedAtom{T<:Real}
+struct AffineAlignedAtom{T <: Real}
     left::AffineOperand{T}
     scalar::AffineOperand{T}
     right::AffineOperand{T}
@@ -51,8 +51,9 @@ struct AffineAlignedAtom{T<:Real}
     relation::AffineRelation{T}
 end
 
-_affine_relations(::Type{T}) where {T} =
+function _affine_relations(::Type{T}) where {T}
     (MOI.EqualTo(zero(T)), MOI.LessThan(zero(T)), MOI.GreaterThan(zero(T)))
+end
 
 """
     affine_compositions(MOI.VectorAffineFunction{T}, dimension; max_atoms = 2,
@@ -67,9 +68,9 @@ ordered by row count, with each subset of rows enumerated once.
 Throws an `ArgumentError` if enumeration would exceed `max_candidates`.
 """
 function affine_compositions(
-    ::Type{MOI.VectorAffineFunction{T}}, dimension::Int;
-    max_atoms::Int = 2, max_candidates::Int = 100_000,
-) where {T<:Real}
+        ::Type{MOI.VectorAffineFunction{T}}, dimension::Int;
+        max_atoms::Int = 2, max_candidates::Int = 100_000
+) where {T <: Real}
     dimension >= 0 || throw(ArgumentError("dimension must be nonnegative"))
     max_atoms >= 0 || throw(ArgumentError("max_atoms must be nonnegative"))
     max_candidates >= 1 || throw(ArgumentError("max_candidates must be positive"))
@@ -81,9 +82,11 @@ function affine_compositions(
     row_count < max_candidates ||
         throw(ArgumentError("affine composition grammar exceeds max_candidates"))
     atoms = AffineAtom{T}[
-        AffineAtom(AffineOperand{T}(left), AffineOperand{T}(right), relation)
-        for left in 1:dimension for right in (left + 1):dimension for relation in relations
-    ]
+                          AffineAtom(
+                              AffineOperand{T}(left), AffineOperand{T}(right), relation)
+                          for left in 1:dimension for right in (left + 1):dimension
+                          for relation in relations
+                          ]
     return _affine_subsets(build, atoms, max_atoms, max_candidates)
 end
 
@@ -99,16 +102,17 @@ dimension at application, so a candidate can be reused at another arity.
 Throws an `ArgumentError` if enumeration would exceed `max_candidates`.
 """
 function affine_pattern_compositions(
-    ::Type{MOI.VectorAffineFunction{T}}; max_clauses::Int = 2,
-    max_candidates::Int = 100_000,
-) where {T<:Real}
+        ::Type{MOI.VectorAffineFunction{T}}; max_clauses::Int = 2,
+        max_candidates::Int = 100_000
+) where {T <: Real}
     max_clauses >= 0 || throw(ArgumentError("max_clauses must be nonnegative"))
     max_candidates >= 1 || throw(ArgumentError("max_candidates must be positive"))
     relations = _affine_relations(T)
     clauses = AffinePatternClause{T}[
-        AffinePatternClause{T}(pairing, relation)
-        for pairing in instances(AffinePairing) for relation in relations
-    ]
+                                     AffinePatternClause{T}(pairing, relation)
+                                     for pairing in instances(AffinePairing)
+                                     for relation in relations
+                                     ]
     return _affine_subsets(AffinePatternComposition, clauses, max_clauses, max_candidates)
 end
 
@@ -126,19 +130,20 @@ The same clauses apply to any supported output length. Throws an
 `ArgumentError` if enumeration would exceed `max_candidates`.
 """
 function affine_aligned_compositions(
-    ::Type{MOI.VectorAffineFunction{T}}; max_clauses::Int = 1,
-    max_candidates::Int = 100_000,
-) where {T<:Real}
+        ::Type{MOI.VectorAffineFunction{T}}; max_clauses::Int = 1,
+        max_candidates::Int = 100_000
+) where {T <: Real}
     max_clauses >= 0 || throw(ArgumentError("max_clauses must be nonnegative"))
     max_candidates >= 1 || throw(ArgumentError("max_candidates must be positive"))
     relations = _affine_relations(T)
     clauses = AffineAlignedClause{T}[
-        AffineAlignedClause{T}(scalar_slot, shifted_block, operation, relation)
-        for scalar_slot in instances(AffineScalarSlot)
-        for shifted_block in instances(AffineBlock)
-        for operation in instances(AffineShift)
-        for relation in relations
-    ]
+                                     AffineAlignedClause{T}(
+                                         scalar_slot, shifted_block, operation, relation)
+                                     for scalar_slot in instances(AffineScalarSlot)
+                                     for shifted_block in instances(AffineBlock)
+                                     for operation in instances(AffineShift)
+                                     for relation in relations
+                                     ]
     return _affine_subsets(AffineAlignedComposition, clauses, max_clauses, max_candidates)
 end
 
@@ -172,7 +177,8 @@ function _affine_atoms(candidate::AffineComposition, dimension)
 end
 
 function _affine_atoms(candidate::AffinePatternComposition, dimension)
-    return Iterators.flatten(_affine_atoms(clause, dimension) for clause in candidate.clauses)
+    return Iterators.flatten(_affine_atoms(clause, dimension)
+    for clause in candidate.clauses)
 end
 
 function _affine_atoms(clause::AffinePatternClause{T}, dimension) where {T}
@@ -185,36 +191,42 @@ function _affine_atoms(clause::AffinePatternClause{T}, dimension) where {T}
     end
     return (
         AffineAtom(AffineOperand{T}(left), AffineOperand{T}(right), clause.relation)
-        for (left, right) in pairs
+    for (left, right) in pairs
     )
 end
 
 function _affine_atoms(candidate::AffineAlignedComposition, dimension)
     dimension >= 3 && isodd(dimension) ||
         throw(DimensionMismatch("aligned blocks require an odd output dimension of at least three"))
-    return Iterators.flatten(_affine_atoms(clause, dimension) for clause in candidate.clauses)
+    return Iterators.flatten(_affine_atoms(clause, dimension)
+    for clause in candidate.clauses)
 end
 
 function _affine_atoms(clause::AffineAlignedClause{T}, dimension) where {T}
     width = (dimension - 1) ÷ 2
-    scalar_index, first_offset = clause.scalar_slot === ScalarFirst ? (1, 1) : (dimension, 0)
+    scalar_index, first_offset = clause.scalar_slot === ScalarFirst ? (1, 1) :
+                                 (dimension, 0)
     second_offset = first_offset + width
     left_offset, right_offset = clause.shifted_block === FirstBlock ?
-        (first_offset, second_offset) : (second_offset, first_offset)
+                                (first_offset, second_offset) :
+                                (second_offset, first_offset)
     scalar = AffineOperand{T}(scalar_index)
     return (
         AffineAlignedAtom(
             AffineOperand{T}(left_offset + i), scalar, AffineOperand{T}(right_offset + i),
-            clause.operation, clause.relation,
+            clause.operation, clause.relation
         )
-        for i in 1:width
+    for i in 1:width
     )
 end
 
-_affine_sides(atom::AffineAtom, output) = (output[atom.left.index], output[atom.right.index])
+function _affine_sides(atom::AffineAtom, output)
+    (output[atom.left.index], output[atom.right.index])
+end
 
 function _affine_sides(atom::AffineAlignedAtom, output)
-    left, scalar, right = output[atom.left.index], output[atom.scalar.index], output[atom.right.index]
+    left, scalar, right = output[atom.left.index], output[atom.scalar.index],
+    output[atom.right.index]
     shifted = atom.operation === AddScalar ? left + scalar : left - scalar
     return shifted, right
 end
@@ -239,11 +251,11 @@ Return the normalized MOI scalar affine function and set pairs for a candidate
 conjunction applied to a vector affine function or a vector of variables.
 """
 function composition_constraints(candidate::AbstractAffineComposition{T},
-    source::MOI.VectorAffineFunction{T},
+        source::MOI.VectorAffineFunction{T}
 ) where {T}
     atoms = _affine_atoms(candidate, MOI.output_dimension(source))
     scalars = MOIU.scalarize(source)
-    constraints = Tuple{MOI.ScalarAffineFunction{T},AffineRelation{T}}[]
+    constraints = Tuple{MOI.ScalarAffineFunction{T}, AffineRelation{T}}[]
     for atom in atoms
         left, right = _affine_sides(atom, scalars)
         push!(constraints, MOIU.normalize_constant(left - right, atom.relation))
@@ -251,6 +263,7 @@ function composition_constraints(candidate::AbstractAffineComposition{T},
     return constraints
 end
 
-function composition_constraints(candidate::AbstractAffineComposition{T}, source::MOI.VectorOfVariables) where {T}
+function composition_constraints(
+        candidate::AbstractAffineComposition{T}, source::MOI.VectorOfVariables) where {T}
     return composition_constraints(candidate, MOI.VectorAffineFunction{T}(source))
 end

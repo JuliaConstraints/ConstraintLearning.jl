@@ -1568,7 +1568,8 @@ end
         dynamic = data.variable && correct
         operand = dynamic ? XCSP3CPE.XCSP3Variables(length(data.keys)) :
                   XCSP3CPE.XCSP3Constants(collect(occurs))
-        set = XCSP3CPE.XCSP3Cardinality(data.n; values = XCSP3CPE.XCSP3Constants(collect(data.keys)),
+        set = XCSP3CPE.XCSP3Cardinality(
+            data.n; values = XCSP3CPE.XCSP3Constants(collect(data.keys)),
             occurs = operand, closed)
         MOI.add_constraint(optimizer,
             MOI.VectorOfVariables(dynamic ? variables : variables[1:(data.n)]), set)
@@ -2437,11 +2438,11 @@ end
         model = MOI.Bridges.Constraint.SingleBridgeOptimizer{XCSP3CPE.XCSP3ShortTableBridge{Int}}(backend)
         source = MOI.add_variables(model, n)
         tuples = Tuple{Vararg{Union{Int, XCSP3CPE.XCSP3Star}}}[
-                                                          map(
-                                                              value -> isnothing(value) ?
-                                                                       XCSP3CPE.XCSP3Star() :
-                                                                       value,
-                                                              row) for row in rows]
+                                                               map(
+                                                                   value -> isnothing(value) ?
+                                                                            XCSP3CPE.XCSP3Star() :
+                                                                            value,
+                                                                   row) for row in rows]
         set = XCSP3CPE.XCSP3Extension(
             n; list = XCSP3CPE.XCSP3Positions(collect(1:n)), tuples, positive)
         MOI.add_constraint(model, MOI.VectorOfVariables(source), set)
@@ -4310,7 +4311,8 @@ end
     oracle = order_oracle(4)
     model = MOI.Utilities.Model{Int}()
     variables = MOI.add_variables(model, 4)
-    rows = Base.get_extension(ConstraintLearning, :ConstraintLearningMOIExt).composition_constraints(
+    rows = Base.get_extension(
+        ConstraintLearning, :ConstraintLearningMOIExt).composition_constraints(
         result.candidate, MOI.VectorOfVariables(variables))
     for (f, s) in rows
         MOI.add_constraint(model, f, s)

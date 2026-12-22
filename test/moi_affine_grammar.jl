@@ -10,12 +10,14 @@ const CLMOI = Base.get_extension(CL, :ConstraintLearningMOIExt)
     candidates = CLMOI.affine_compositions(signature, dimension)
     @test length(candidates) == 1 + 9 + binomial(9, 2)
     @test isempty(first(candidates).atoms)
-    @test_throws ArgumentError CLMOI.affine_compositions(signature, dimension; max_candidates = 45)
+    @test_throws ArgumentError CLMOI.affine_compositions(
+        signature, dimension; max_candidates = 45)
     @test_throws DimensionMismatch CLMOI.accepts_composition(first(candidates), [0, 0])
 
     witnesses = [collect(row) for row in Iterators.product(-2:2, -2:2, -2:2)]
     concept(row) = row[3] == row[1] && row[2] >= row[3]
-    equivalent(candidate) = all(row -> CLMOI.accepts_composition(candidate, row) == concept(row), witnesses)
+    equivalent(candidate) = all(
+        row -> CLMOI.accepts_composition(candidate, row) == concept(row), witnesses)
     candidate = first(filter(equivalent, candidates))
     @test length(candidate.atoms) == 2
     @test any(atom -> atom.relation isa MOI.EqualTo{Int}, candidate.atoms)
@@ -49,7 +51,8 @@ end
     signature = MOI.VectorAffineFunction{Int}
     candidates = CLMOI.affine_pattern_compositions(signature)
     @test length(candidates) == 1 + 9 + binomial(9, 2)
-    @test_throws ArgumentError CLMOI.affine_pattern_compositions(signature; max_candidates = 45)
+    @test_throws ArgumentError CLMOI.affine_pattern_compositions(
+        signature; max_candidates = 45)
 
     concept(row) = all(value -> value <= first(row), Iterators.drop(row, 1))
     training = [collect(row) for row in Iterators.product(-1:1, -1:1, -1:1)]
@@ -78,7 +81,8 @@ end
         lowered_accepts = all(lowered) do (func, set)
             return MOIU.eval_variables(lookup, func) >= set.lower
         end
-        @test CLMOI.accepts_composition(candidate, witness) == lowered_accepts == concept(witness)
+        @test CLMOI.accepts_composition(candidate, witness) == lowered_accepts ==
+              concept(witness)
     end
 end
 
@@ -86,7 +90,8 @@ end
     signature = MOI.VectorAffineFunction{Int}
     candidates = CLMOI.affine_aligned_compositions(signature)
     @test length(candidates) == 25
-    @test_throws ArgumentError CLMOI.affine_aligned_compositions(signature; max_candidates = 24)
+    @test_throws ArgumentError CLMOI.affine_aligned_compositions(
+        signature; max_candidates = 24)
     @test_throws DimensionMismatch CLMOI.accepts_composition(first(candidates), [0, 0])
 
     function concept(row)
@@ -111,7 +116,8 @@ end
     lowered = CLMOI.composition_constraints(candidate, source)
     @test length(lowered) == 3
     @test all(iszero(func.constant) for (func, _) in lowered)
-    @test_throws DimensionMismatch CLMOI.composition_constraints(candidate, MOI.VectorOfVariables(variables[1:4]))
+    @test_throws DimensionMismatch CLMOI.composition_constraints(
+        candidate, MOI.VectorOfVariables(variables[1:4]))
     for (func, set) in lowered
         MOI.add_constraint(model, func, set)
     end
@@ -119,10 +125,13 @@ end
     heldout = Iterators.product(ntuple(_ -> -1:1, dimension)...)
     for row in heldout
         witness = collect(row)
-        lookup(variable) = witness[positions[variable]] - source.constants[positions[variable]]
+        function lookup(variable)
+            witness[positions[variable]] - source.constants[positions[variable]]
+        end
         lowered_accepts = all(lowered) do (func, set)
             return MOIU.eval_variables(lookup, func) >= set.lower
         end
-        @test CLMOI.accepts_composition(candidate, witness) == lowered_accepts == concept(witness)
+        @test CLMOI.accepts_composition(candidate, witness) == lowered_accepts ==
+              concept(witness)
     end
 end
