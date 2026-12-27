@@ -1,0 +1,14 @@
+[deps]
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+Chairmarks = "0ca39b1e-fe0b-4e98-acfc-b1656634c4de"
+ConstraintLearning = "4bd09668-9077-4be7-adc9-6307a490e6df"
+PerfChecker = "6309bf6b-a531-4b08-891e-8ee981e5c424"
+
+[sources]
+ConstraintLearning = {path = ".."}
+
+[compat]
+BenchmarkTools = "1"
+Chairmarks = "1"
+PerfChecker = "1.2"
+julia = "1.12"

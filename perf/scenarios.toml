@@ -1,0 +1,46 @@
+schema_version = "perfchecker-scenario-catalog/1"
+root = "."
+
+[[scenarios]]
+id = "gradient-16-2"
+source = "gradient.jl"
+factory = "GradientCases.make_case"
+requirements = ["ConstraintLearning"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+size = 16
+stride = 2
+
+[[scenarios]]
+id = "gradient-128-2"
+source = "gradient.jl"
+factory = "GradientCases.make_case"
+requirements = ["ConstraintLearning"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+size = 128
+stride = 2
+
+[[scenarios]]
+id = "gradient-128-1"
+source = "gradient.jl"
+factory = "GradientCases.make_case"
+requirements = ["ConstraintLearning"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+size = 128
+stride = 1
+
+[[scenarios]]
+id = "gradient-512-10"
+source = "gradient.jl"
+factory = "GradientCases.make_case"
+requirements = ["ConstraintLearning"]
+repeatable = true
+collectors = ["benchmark", "chairmark", "profile_alloc"]
+[scenarios.parameters]
+size = 512
+stride = 10

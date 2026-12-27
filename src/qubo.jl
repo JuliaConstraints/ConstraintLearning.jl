@@ -1,7 +1,9 @@
 """
-    qubo(X,X̅; kargs..., parameters...)
+    qubo(X, penalty[, domains]; penalty_space=:encoded, ...)
 
-TBW
+Fit a quadratic penalty. With binary encoding, `:source` evaluates the
+callback on the decoded domain values. `:encoded` uses the binary features
+directly. The quadratic gradient is computed separately from the callback.
 """
 function qubo(
         X,
@@ -9,14 +11,24 @@ function qubo(
         dom_stuff = nothing;
         param = nothing,
         icn_conf = nothing,
-        optimizer = GradientDescentOptimizer(),
-        X_test = X
+        optimizer = QUBOGradientOptimizer(),
+        X_test = X,
+        penalty_space = :encoded
 )
+    objective = isnothing(param) ? penalty :
+                (x; parameters...) -> penalty(x; param, parameters...)
     if icn_conf !== nothing
-        penalty = icn(
-            X, penalty; param, metric = icn_conf.metric, optimizer = icn_conf.optimizer)
+        dom_size = δ(Iterators.flatten(X))
+        learned = icn(X, objective; dom_size, metric = icn_conf.metric,
+            optimizer = icn_conf.optimizer)
+        objective = _learned_penalty(learned, dom_size, length(first(X)))
+        penalty_space = :source
     end
-    return train(X, penalty, dom_stuff; optimizer, X_test)
+    return train(X, objective, dom_stuff; optimizer, X_test, penalty_space)
+end
+
+function _learned_penalty(learned, dom_size, numvars)
+    x -> Base.invokelatest(learned, x; dom_size, numvars)
 end
 
 function qubo(
@@ -24,10 +36,12 @@ function qubo(
         X̅,
         dom_stuff = nothing;
         icn_conf = nothing,
-        optimizer = GradientDescentOptimizer(),
+        optimizer = QUBOGradientOptimizer(),
         param = nothing,
         X_test = union(X, X̅)
 )
-    X_train, penalty = make_set_penalty(X, X̅, param, icn_conf)
-    return qubo(X_train, penalty, dom_stuff; icn_conf, optimizer, param, X_test)
+    X_train, penalty = isnothing(icn_conf) ? make_set_penalty(X, X̅) :
+                       make_set_penalty(
+        X, X̅, icn_conf; (isnothing(param) ? (;) : (; param))...)
+    return train(X_train, penalty, dom_stuff; optimizer, X_test, penalty_space = :source)
 end
